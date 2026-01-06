@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="blue">#223BAB</color>
+    <color name="grey">#E9EAEE </color>
+    <color name="grey_oppacity">#F2E9EAEE </color>
+    <color name="orange">#EB9317</color>
+    <color name="orange_pressed">#CCCA872F</color>
+    <color name="orange_enabled">#80E09A3B</color>
+    <color name="nav_active">#223BAB</color>
+    <color name="nav_inactive">#E9EAEE</color>
+    <color name="dim">#66000000</color>
+
+</resources>

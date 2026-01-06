@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_registration"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".RegistrationActivity"
+    android:background="@color/grey">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_reg"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:id="@+id/reg_TV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/reg"
+                android:fontFamily="@font/montserrat_extrabold"
+                android:textSize="32sp"
+                android:textColor="@color/black"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+
+                android:layout_marginStart="18dp"
+                android:layout_marginTop="32dp">
+
+            </TextView>
+
+            <TextView
+                android:id="@+id/surnameTV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/surname"
+                android:fontFamily="@font/montserrat_regular"
+                android:textSize="20sp"
+                android:textColor="@color/black"
+
+                app:layout_constraintTop_toBottomOf="@+id/reg_TV_reg"
+                app:layout_constraintStart_toStartOf="parent"
+
+                android:layout_marginTop="16dp"
+                android:layout_marginStart="18dp">
+
+            </TextView>
+
+            <EditText
+                android:id="@+id/surnameET_reg"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/surnameTV_reg"
+
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+
+                android:background="@drawable/bg_input_shadow"
+                android:hint="Иванов"
+                android:paddingStart="12dp">
+
+            </EditText>
+
+            <TextView
+                android:id="@+id/nameTV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/name"
+                android:fontFamily="@font/montserrat_regular"
+                android:textSize="20sp"
+                android:textColor="@color/black"
+
+                app:layout_constraintTop_toBottomOf="@+id/surnameET_reg"
+                app:layout_constraintStart_toStartOf="parent"
+
+                android:layout_marginTop="18dp"
+                android:layout_marginStart="18dp">
+
+            </TextView>
+
+            <EditText
+                android:id="@+id/nameET_reg"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/nameTV_reg"
+
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+
+                android:background="@drawable/bg_input_shadow"
+                android:hint="Иван"
+                android:paddingStart="12dp">
+
+            </EditText>
+
+            <TextView
+                android:id="@+id/patronymicTV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/patronymic"
+                android:fontFamily="@font/montserrat_regular"
+                android:textSize="20sp"
+                android:textColor="@color/black"
+
+                app:layout_constraintTop_toBottomOf="@+id/nameET_reg"
+                app:layout_constraintStart_toStartOf="parent"
+
+                android:layout_marginTop="18dp"
+                android:layout_marginStart="18dp">
+
+            </TextView>
+
+            <EditText
+                android:id="@+id/patronymicET_reg"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/patronymicTV_reg"
+
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+
+                android:background="@drawable/bg_input_shadow"
+                android:hint="Иванович"
+                android:paddingStart="12dp">
+
+            </EditText>
+
+            <TextView
+                android:id="@+id/phone_numberTV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/phone_number"
+                android:fontFamily="@font/montserrat_regular"
+                android:textSize="20sp"
+                android:textColor="@color/black"
+
+                app:layout_constraintTop_toBottomOf="@+id/patronymicET_reg"
+                app:layout_constraintStart_toStartOf="parent"
+                android:layout_marginTop="18dp"
+                android:layout_marginStart="18dp"
+
+
+
+                >
+
+            </TextView>
+
+            <EditText
+                android:id="@+id/phone_numberET_reg"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+
+
+                android:background="@drawable/bg_input_shadow"
+                android:hint="+7 (999) 000-000-00"
+                android:paddingStart="12dp"
+                android:inputType="phone"
+                android:maxLength="12"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/phone_numberTV_reg">
+
+
+            </EditText>
+
+            <TextView
+                android:id="@+id/roleTV_reg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/role"
+                android:fontFamily="@font/montserrat_regular"
+                android:textSize="20sp"
+                android:textColor="@color/black"
+
+                app:layout_constraintTop_toBottomOf="@+id/phone_numberET_reg"
+                app:layout_constraintStart_toStartOf="parent"
+
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                >
+
+            </TextView>
+
+
+
+            <RadioGroup
+                android:id="@+id/rgRole_reg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+
+                app:layout_constraintTop_toBottomOf="@+id/roleTV_reg">
+
+                <RadioButton
+                    android:id="@+id/rbAdmin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/admin"
+                    android:checked="true"
+                    android:layout_marginEnd="92dp"
+                    android:textSize="15sp"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:textColor="@color/black"
+                    app:buttonTint="@color/blue"/>
+
+                <RadioButton
+                    android:id="@+id/rbInstructor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/instructor"
+                    android:textSize="15sp"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:textColor="@color/black"
+                    app:buttonTint="@color/blue"/>
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/passwordTV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/password"
+                android:fontFamily="@font/montserrat_regular"
+                android:textSize="20sp"
+                android:textColor="@color/black"
+
+                app:layout_constraintTop_toBottomOf="@+id/rgRole_reg"
+                app:layout_constraintStart_toStartOf="parent"
+
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp">
+
+            </TextView>
+
+            <EditText
+                android:id="@+id/passwordET_reg"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/passwordTV_reg"
+
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+
+                android:background="@drawable/bg_input_shadow"
+                android:hint="qwerty"
+                android:paddingStart="12dp">
+
+            </EditText>
+
+            <TextView
+                android:id="@+id/retry_passwordTV_reg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/montserrat_regular"
+                android:text="@string/retry_password"
+
+                android:textColor="@color/black"
+                android:textSize="20sp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/passwordET_reg">
+
+            </TextView>
+
+            <EditText
+                android:id="@+id/retry_passwordET_reg"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/retry_passwordTV_reg"
+
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+
+                android:background="@drawable/bg_input_shadow"
+                android:hint="qwerty"
+                android:paddingStart="12dp">
+
+            </EditText>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/login_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toBottomOf="@id/retry_passwordET_reg"
+                android:layout_marginTop="10dp"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:backgroundTint="@color/orange"
+                app:cornerRadius="18dp"
+                android:textColor="@color/white"
+                android:text="@string/to_reg"
+                android:fontFamily="@font/montserrat_extrabold"
+                android:textSize="20dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_marginBottom="18dp"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

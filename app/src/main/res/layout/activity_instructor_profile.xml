@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootInstructorProfile"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/grey_oppacity"
+    tools:context=".InstructorProfileActivity">
+
+    <!-- Заголовок -->
+    <TextView
+        android:id="@+id/tvTitle_instructorProfile"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="22dp"
+        android:layout_marginEnd="22dp"
+        android:layout_marginTop="35dp"
+        android:fontFamily="@font/montserrat_extrabold"
+        android:text="@string/profile"
+        android:textColor="@color/black"
+        android:textSize="28sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Карандаш -->
+    <ImageView
+        android:id="@+id/ivEdit_instructorProfile"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="22dp"
+        android:src="@drawable/ic_edit"
+        app:tint="@color/black"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvTitle_instructorProfile"
+        app:layout_constraintBottom_toBottomOf="@id/tvTitle_instructorProfile" />
+
+    <ImageView
+        android:id="@+id/ivAvatar_instructorProfile"
+        android:layout_width="145dp"
+        android:layout_height="145dp"
+        android:layout_marginTop="25dp"
+        android:background="@drawable/bg_avatar_circle"
+        android:padding="12dp"
+        android:src="@drawable/ic_profile"
+        app:tint="@color/grey_oppacity"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle_instructorProfile" />
+
+    <TextView
+        android:id="@+id/tvName_instructorProfile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="@font/montserrat_regular"
+        android:gravity="center"
+        android:text="@string/usual_name"
+        android:textSize="18sp"
+        app:layout_constraintTop_toBottomOf="@id/ivAvatar_instructorProfile"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Блок "Автомобиль" -->
+    <TextView
+        android:id="@+id/tvCarTitle_instructorProfile"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:layout_marginStart="55dp"
+        android:layout_marginEnd="55dp"
+        android:fontFamily="@font/montserrat_light"
+        android:text="@string/car"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        app:layout_constraintTop_toBottomOf="@id/tvName_instructorProfile"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvCarInfo_instructorProfile"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginStart="55dp"
+        android:layout_marginEnd="55dp"
+        android:fontFamily="@font/montserrat_regular"
+        android:text="Белый Lada Granta X999XX774"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        app:layout_constraintTop_toBottomOf="@id/tvCarTitle_instructorProfile"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnExit_instructorProfile"
+        android:layout_width="0dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="28dp"
+        android:layout_marginStart="40dp"
+        android:layout_marginEnd="40dp"
+        android:fontFamily="@font/montserrat_regular"
+        android:text="@string/exit"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        app:backgroundTint="@color/orange"
+        app:cornerRadius="18dp"
+        app:layout_constraintTop_toBottomOf="@id/tvCarInfo_instructorProfile"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Нижнее меню -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bottomBar_instructorProfile"
+        android:layout_width="0dp"
+        android:layout_height="74dp"
+        android:background="@drawable/bg_bottom_bar_admin"
+        android:paddingStart="60dp"
+        android:paddingEnd="60dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Список студентов (неактивный) -->
+        <ImageView
+            android:id="@+id/navStudents_instructorProfile"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_list"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:tint="@color/nav_inactive" />
+
+        <!-- занятия (неактивный) -->
+        <ImageView
+            android:id="@+id/navLessons_instructorProfile"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/ic_calendar"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toEndOf="@id/navStudents_instructorProfile"
+            app:layout_constraintEnd_toStartOf="@id/navProfile_instructorProfile"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:tint="@color/nav_inactive" />
+
+        <!-- Профиль (активный) -->
+        <ImageView
+            android:id="@+id/navProfile_instructorProfile"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_profile"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:tint="@color/nav_active" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <FrameLayout
+        android:id="@+id/overlayEditCar_instructorProfile"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+        <View
+            android:id="@+id/dimView_instructorProfile"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/dim" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cardEditCar_instructorProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="22dp"
+                android:layout_marginEnd="22dp"
+                android:layout_marginTop="90dp"
+                android:layout_marginBottom="24dp"
+                android:background="@drawable/bg_edit_card"
+                android:padding="18dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCancel_instructorProfile"
+                    android:layout_width="160dp"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="18dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:text="@string/cancel"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    app:backgroundTint="@color/orange"
+                    app:cornerRadius="18dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf='parent' />
+
+                <!-- Марка автомобиля -->
+                <TextView
+                    android:id="@+id/tvCar_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:text="@string/mark_car"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/btnCancel_instructorProfile" />
+
+                <EditText
+                    android:id="@+id/etCar_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_shadow"
+                    android:hint="Lada Granta"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/black"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvCar_instructorProfile" />
+
+                <!-- Цвет автомобиля -->
+                <TextView
+                    android:id="@+id/tvCarColor_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:text="@string/color_car"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/etCar_instructorProfile" />
+
+                <EditText
+                    android:id="@+id/etCarColor_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_shadow"
+                    android:hint="Белый"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/black"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvCarColor_instructorProfile" />
+
+                <!-- Регистрационный номер автомобиля -->
+                <TextView
+                    android:id="@+id/tvCarPlate_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:text="@string/car_plate"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/etCarColor_instructorProfile" />
+
+                <EditText
+                    android:id="@+id/etCarPlate_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_shadow"
+                    android:hint="X999XX774"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/black"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvCarPlate_instructorProfile" />
+
+                <!-- Сохранить -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSave_instructorProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    app:layout_constraintTop_toBottomOf="@id/etCarPlate_instructorProfile"
+                    android:layout_marginTop="10dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:backgroundTint="@color/blue"
+                    app:cornerRadius="18dp"
+                    android:textColor="@color/white"
+                    android:text="@string/to_save"
+                    android:fontFamily="@font/montserrat_regular"
+                    android:textSize="16sp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:layout_marginBottom="18dp"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

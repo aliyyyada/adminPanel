@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+
+    <!-- синий круг -->
+    <path
+        android:fillColor="@color/blue"
+        android:pathData="M20,2
+                          A18,18 0 1,1 19.99,2 Z"/>
+
+    <!-- вертикальная линия плюса -->
+    <path
+        android:strokeColor="@color/white"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M20,12 L20,28"/>
+
+    <!-- горизонтальная линия плюса -->
+    <path
+        android:strokeColor="@color/white"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M12,20 L28,20"/>
+</vector>

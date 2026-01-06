@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- верхняя перекладина -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M4,7h16a1,1 0 0,1 0,2H4a1,1 0 0,1 0,-2z"/>
+
+    <!-- левая скрепка -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M7,3a1,1 0 0,1 1,1v4a1,1 0 0,1 -2,0V4a1,1 0 0,1 1,-1z"/>
+
+    <!-- правая скрепка -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M17,3a1,1 0 0,1 1,1v4a1,1 0 0,1 -2,0V4a1,1 0 0,1 1,-1z"/>
+
+    <!-- рамка календаря -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M5,9h14a1,1 0 0,1 1,1v9a2,2 0 0,1 -2,2H6a2,2 0 0,1 -2,-2v-9a1,1 0 0,1 1,-1z"/>
+
+    <!-- строки дат -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M7,12h4a1,1 0 0,1 0,2H7a1,1 0 0,1 0,-2z"/>
+
+    <path
+        android:fillColor="#000000"
+        android:pathData="M13,12h4a1,1 0 0,1 0,2h-4a1,1 0 0,1 0,-2z"/>
+
+    <path
+        android:fillColor="#000000"
+        android:pathData="M7,16h4a1,1 0 0,1 0,2H7a1,1 0 0,1 0,-2z"/>
+
+</vector>

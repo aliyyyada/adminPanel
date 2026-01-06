@@ -1,0 +1,41 @@
+<resources>
+
+    <string name="app_name">AdminPanelApp</string>
+    <string name="login_title"> Вход </string>
+    <string name="phone_number">Номер телефона</string>
+    <string name="password_login">Пароль</string>
+    <string name="login_btn">Войти</string>
+    <string name="to_reg_TV_login"><u>Регистрация</u></string>
+
+
+    <string name="reg">Регистрация</string>
+    <string name="surname">Фамилия</string>
+    <string name="name">Имя</string>
+    <string name="patronymic">Отчество</string>
+    <string name="role">Роль</string>
+    <string name="admin">Администратор</string>
+    <string name="instructor">Инструктор</string>
+    <string name="password">Пароль</string>
+    <string name="retry_password">Повторите пароль</string>
+    <string name="to_reg">Зарегистрироваться</string>
+
+    <string name="to_reg_new">Зарегистрировать</string>
+
+    <string name="students">Студенты</string>\
+    <string name="cancel">Отмена</string>
+    <string name="to_save">Сохранить</string>
+
+
+    <string name="profile">Профиль</string>
+    <string name="usual_name">Иванов Иван Иванович</string>
+    <string name="exit">Выйти</string>
+
+    <string name="car">Автомобиль</string>
+    <string name="mark_car">Марка автомобиля</string>
+    <string name="color_car">Цвет</string>
+    <string name="car_plate">Регистрационный номер</string>
+
+    <string name="schedule">Расписание</string>
+
+
+</resources>
