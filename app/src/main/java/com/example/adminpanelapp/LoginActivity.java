@@ -10,6 +10,15 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.adminpanelapp.api.ApiClient;
+import com.example.adminpanelapp.dto.AuthResponse;
+import com.example.adminpanelapp.dto.LoginRequest;
+import com.example.adminpanelapp.session.SessionManager;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class LoginActivity extends AppCompatActivity {
     private EditText phone_number_input_login, password_input_login;
     private TextView reg_TV_login;
@@ -41,6 +50,7 @@ public class LoginActivity extends AppCompatActivity {
             if (password.isEmpty()){
                 Toast.makeText(this, "Введите пароль.", Toast.LENGTH_SHORT).show();
             }
+            /*
             if (phone.equals(TEST_ADMIN_PHONE) && password.equals(TEST_ADMIN_PASSWORD)) {
 
                 Toast.makeText(this, "Вход выполнен (админ)", Toast.LENGTH_SHORT).show();
@@ -62,11 +72,44 @@ public class LoginActivity extends AppCompatActivity {
                 );
                 startActivity(intent);
                 finish();
+
+
+
             }else {
                 Toast.makeText(this, "Неверный номер телефона или пароль", Toast.LENGTH_SHORT).show();
-            }
+            }*/
 
-            //TODO: Обработка на сервере
+            LoginRequest req = new LoginRequest();
+            req.phoneNumber = phone;
+            req.password = password;
+            ApiClient.getApi().login(req).enqueue(new Callback<AuthResponse>() {
+                @Override
+                public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
+                    if (!response.isSuccessful() || response.body() == null){
+                        Toast.makeText(LoginActivity.this, "Неверный номер телефона или пароль", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    AuthResponse auth = response.body();
+                    SessionManager.save(LoginActivity.this, auth.token, auth.role);
+                    if ("admin".equals(auth.role)) {
+                        startActivity(new Intent(LoginActivity.this, AdminStudentListActivity.class));
+                    } else if ("instructor".equals(auth.role)) {
+                        startActivity(new Intent(LoginActivity.this, InstructorStudentListActivity.class));
+                    } else {
+                        Toast.makeText(LoginActivity.this, "Роль не поддерживается: " + auth.role, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    finish();
+                }
+
+                @Override
+                public void onFailure(Call<AuthResponse> call, Throwable t) {
+                    Toast.makeText(LoginActivity.this, "Ошибка сети: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+
+                }
+            });
+
+
         });
 
         reg_TV_login.setOnClickListener(v->{

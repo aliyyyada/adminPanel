@@ -30,7 +30,7 @@ public class InstructorCalendarActivity extends AppCompatActivity {
     private ImageView btnPrevMonth, btnNextMonth, btnAddSlot;
     private RecyclerView rvCalendarGrid, rvSlots;
     private View overlaySlot, dimView;
-    private Button btnCancelTop, btnSave;
+    private Button btnCancelTop, btnSave, btnDelete;
     private TextView tvEditorTitle;
     private EditText etDate, etStart, etEnd;
     private final Calendar shownMonth = Calendar.getInstance();     // какой месяц показываем
@@ -71,7 +71,13 @@ public class InstructorCalendarActivity extends AppCompatActivity {
             startActivity(i);
         });
 
+
         bindViews();
+        //Удаление сушествуешего слота
+        btnDelete.setOnClickListener(v -> {
+            confirmDelete();
+        });
+
         seedTestData();
 
         setupCalendarGrid();
@@ -92,6 +98,7 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         btnPrevMonth = findViewById(R.id.btnPrevMonth_instructorCalendar);
         btnNextMonth = findViewById(R.id.btnNextMonth_instructorCalendar);
         btnAddSlot = findViewById(R.id.btnAddSlot_instructorCalendar);
+        btnDelete = findViewById(R.id.btnDelete_instructorCalendar);
 
         rvCalendarGrid = findViewById(R.id.rvCalendarGrid_instructorCalendar);
         rvSlots = findViewById(R.id.rvSlots_instructorCalendar);
@@ -182,6 +189,7 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         etStart.setText("10:00");
         etEnd.setText(calcEndTime("10:00"));
         //overlaySlot.bringToFront();
+        btnDelete.setVisibility(View.GONE);
 
         overlaySlot.setVisibility(View.VISIBLE);
     }
@@ -194,6 +202,7 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         etStart.setText(slot.start);
         etEnd.setText(calcEndTime(slot.start)); // на всякий случай пересчёт
         //overlaySlot.bringToFront();
+        btnDelete.setVisibility(View.VISIBLE);
         overlaySlot.setVisibility(View.VISIBLE);
     }
     private void closeOverlay() {
@@ -238,6 +247,33 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         renderSelectedDateAndSlots();
         closeOverlay();
     }
+
+    private void confirmDelete(){
+        if (!isEditMode || editingPosition < 0 || editingPosition >= visibleSlots.size()) return;
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Удалить слот?")
+
+                .setPositiveButton("Удалить", (dialog, which) -> deleteSlot())
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void deleteSlot(){
+        Slot toDelete = visibleSlots.get(editingPosition);
+
+        ArrayList<Slot> list = slotsByDate.get(toDelete.date);
+        if (list != null) {
+            list.remove(toDelete);
+            if (list.isEmpty()) {
+                slotsByDate.remove(toDelete.date);
+            }
+        }
+
+        closeOverlay();
+        renderSelectedDateAndSlots();
+    }
+
 
 
     private void seedTestData() {
