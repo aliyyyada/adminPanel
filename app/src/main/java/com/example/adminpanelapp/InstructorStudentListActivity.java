@@ -2,6 +2,9 @@ package com.example.adminpanelapp;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -24,7 +27,10 @@ import retrofit2.Response;
 public class InstructorStudentListActivity extends AppCompatActivity {
     private RecyclerView rv;
     private StudentCardForInstructorAdapter adapter;
-    private ArrayList<Student> students;
+    private EditText etSearch;
+
+    private final ArrayList<Student> students = new ArrayList<>();
+    private final ArrayList<Student> allStudents = new ArrayList<>();
     private ImageView navStudents, navLessons, navProfile;
 
     @Override
@@ -38,10 +44,22 @@ public class InstructorStudentListActivity extends AppCompatActivity {
 
         rv = findViewById(R.id.rvStudents_SL_instructor);
         rv.setLayoutManager(new LinearLayoutManager(this));
-        students = new ArrayList<>();
+
+        etSearch = findViewById(R.id.etSearch_SL_instructor);
         adapter = new StudentCardForInstructorAdapter(students);
         rv.setAdapter(adapter);
         loadStudentsFromServer();
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                applySearchFilter(s == null ? "" : s.toString());
+            }
+
+            @Override public void afterTextChanged(Editable s) {}
+        });
 
         navProfile.setOnClickListener(v -> {
             Intent i = new Intent(this, InstructorProfileActivity.class);
@@ -97,7 +115,7 @@ public class InstructorStudentListActivity extends AppCompatActivity {
                             return;
                         }
 
-                        students.clear();
+                        allStudents.clear();
                         for (StudentListItemResponse r : body) {
                             Student s = new Student();
                             s.studentId = r.studentId;
@@ -110,9 +128,9 @@ public class InstructorStudentListActivity extends AppCompatActivity {
                             s.isMkpp = r.kppType != null
                                     && r.kppType.equalsIgnoreCase("mkpp");
 
-                            students.add(s);
+                            allStudents.add(s);
                         }
-                        adapter.notifyDataSetChanged();
+                        applySearchFilter(etSearch == null ? "" : etSearch.getText().toString());
                     }
 
                     @Override
@@ -125,5 +143,33 @@ public class InstructorStudentListActivity extends AppCompatActivity {
                     }
                 });
     }
+    private void applySearchFilter(String query) {
+        String q = query == null ? "" : query.trim().toLowerCase();
+
+        students.clear();
+
+        if (q.isEmpty()) {
+            students.addAll(allStudents);
+        } else {
+            for (Student s : allStudents) {
+                String fio = (safe(s.lastName) + " " + safe(s.firstName) + " " + safe(s.patronymic)).trim();
+                String phone = safe(s.phone);
+                String kpp = safe(s.typeKPP);
+
+                if (fio.toLowerCase().contains(q)
+                        || phone.toLowerCase().contains(q)
+                        || kpp.toLowerCase().contains(q)) {
+                    students.add(s);
+                }
+            }
+        }
+
+        adapter.notifyDataSetChanged();
+    }
+
+    private String safe(String v) {
+        return v == null ? "" : v;
+    }
+
 
 }

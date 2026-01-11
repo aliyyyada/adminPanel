@@ -2,6 +2,8 @@ package com.example.adminpanelapp;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -49,6 +51,9 @@ public class AdminStudentListActivity extends AppCompatActivity {
     private ImageView navList, navProfile;
     private int editingPos = -1;
     private AdminApi api;
+    private EditText etSearch;
+    private final ArrayList<Student> allStudents = new ArrayList<>();
+
 
     private final List<InstructorShortResponse> instructorObjects = new ArrayList<>();
 
@@ -80,6 +85,22 @@ public class AdminStudentListActivity extends AppCompatActivity {
 
         navList = findViewById(R.id.navList);
         navProfile = findViewById(R.id.navProfile);
+
+
+        etSearch = findViewById(R.id.etSearch_SL_admin);
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                applySearchFilter(s == null ? "" : s.toString());
+            }
+
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+
 
         navProfile.setSelected(false);
         navList.setSelected(true);
@@ -249,10 +270,12 @@ public class AdminStudentListActivity extends AppCompatActivity {
                     s.isMkpp = "MKPP".equalsIgnoreCase(r.kppType);
 
                     students.add(s);
+                    allStudents.add(s);
                 }
 
 
-                adapter.notifyDataSetChanged();
+                //adapter.notifyDataSetChanged();
+                applySearchFilter(etSearch == null ? "" : etSearch.getText().toString());
 
 
             }
@@ -299,6 +322,35 @@ public class AdminStudentListActivity extends AppCompatActivity {
             }
         });
     }
+
+    private void applySearchFilter(String query) {
+        String q = query == null ? "" : query.trim().toLowerCase();
+
+        students.clear();
+
+        if (q.isEmpty()) {
+            students.addAll(allStudents);
+        } else {
+            for (Student s : allStudents) {
+                String fullName = (safe(s.lastName) + " " + safe(s.firstName) + " " + safe(s.patronymic)).trim();
+                String instructor = safe(s.instructor);
+                String phone = safe(s.phone);
+
+                if (fullName.toLowerCase().contains(q)
+                        || instructor.toLowerCase().contains(q)
+                        || phone.toLowerCase().contains(q)) {
+                    students.add(s);
+                }
+            }
+        }
+
+        adapter.notifyDataSetChanged();
+    }
+
+    private String safe(String v) {
+        return v == null ? "" : v;
+    }
+
 
 
 
