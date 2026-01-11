@@ -3,12 +3,23 @@ package com.example.adminpanelapp;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.adminpanelapp.api.ApiClient;
+import com.example.adminpanelapp.api.InstructorApi;
+import com.example.adminpanelapp.dto.StudentListItemResponse;
+import com.example.adminpanelapp.session.SessionManager;
+
 import java.util.ArrayList;
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class InstructorStudentListActivity extends AppCompatActivity {
     private RecyclerView rv;
@@ -27,9 +38,10 @@ public class InstructorStudentListActivity extends AppCompatActivity {
 
         rv = findViewById(R.id.rvStudents_SL_instructor);
         rv.setLayoutManager(new LinearLayoutManager(this));
-        students = getTestStudents();
+        students = new ArrayList<>();
         adapter = new StudentCardForInstructorAdapter(students);
         rv.setAdapter(adapter);
+        loadStudentsFromServer();
 
         navProfile.setOnClickListener(v -> {
             Intent i = new Intent(this, InstructorProfileActivity.class);
@@ -53,4 +65,65 @@ public class InstructorStudentListActivity extends AppCompatActivity {
 
         return list;
     }
+    private void loadStudentsFromServer() {
+        String token = SessionManager.token(this);
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Токен отсутствует", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        InstructorApi api = ApiClient.getInstructorApi();
+        api.getMyStudents("Bearer " + token)
+                .enqueue(new Callback<List<StudentListItemResponse>>() {
+                    @Override
+                    public void onResponse(Call<List<StudentListItemResponse>> call,
+                                           Response<List<StudentListItemResponse>> response) {
+
+                        if (!response.isSuccessful()) {
+                            Toast.makeText(
+                                    InstructorStudentListActivity.this,
+                                    "Ошибка загрузки студентов: " + response.code(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                            return;
+                        }
+                        List<StudentListItemResponse> body = response.body();
+                        if (body == null) {
+                            Toast.makeText(
+                                    InstructorStudentListActivity.this,
+                                    "Список студентов пуст",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                            return;
+                        }
+
+                        students.clear();
+                        for (StudentListItemResponse r : body) {
+                            Student s = new Student();
+                            s.studentId = r.studentId;
+                            s.lastName = r.lastName;
+                            s.firstName = r.firstName;
+                            s.patronymic = r.patronymic;
+                            s.phone = r.phoneNumber;
+                            s.hours = r.hours;
+                            s.typeKPP = r.kppType;
+                            s.isMkpp = r.kppType != null
+                                    && r.kppType.equalsIgnoreCase("mkpp");
+
+                            students.add(s);
+                        }
+                        adapter.notifyDataSetChanged();
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<StudentListItemResponse>> call, Throwable t) {
+                        Toast.makeText(
+                                InstructorStudentListActivity.this,
+                                "Ошибка сети: " + t.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
+    }
+
 }

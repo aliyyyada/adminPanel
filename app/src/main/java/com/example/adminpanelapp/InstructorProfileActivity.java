@@ -7,8 +7,17 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.adminpanelapp.api.ApiClient;
+import com.example.adminpanelapp.dto.InstructorMeResponse;
+import com.example.adminpanelapp.session.SessionManager;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class InstructorProfileActivity extends AppCompatActivity {
 
@@ -21,7 +30,7 @@ public class InstructorProfileActivity extends AppCompatActivity {
 
     private ImageView navStudents, navLessons, navProfile;
 
-
+    private InstructorMeResponse me;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +56,9 @@ public class InstructorProfileActivity extends AppCompatActivity {
 
         navStudents = findViewById(R.id.navStudents_instructorProfile);
         navLessons = findViewById(R.id.navLessons_instructorProfile);
+
+        loadProfile();
+
         //перейти в список студентов
         navStudents.setOnClickListener(v -> {
             Intent i = new Intent(this, InstructorStudentListActivity.class);
@@ -84,9 +96,8 @@ public class InstructorProfileActivity extends AppCompatActivity {
             String color = etCarColor.getText().toString().trim();
             String plate = etCarPlate.getText().toString().trim();
 
-            String info = (color.isEmpty() ? "" : color + " ") + (car.isEmpty() ? "" : car + " ") + (plate.isEmpty() ? "" : plate);
-            tvCarInfo.setText(info.trim().isEmpty() ? "-" : info);
-            closeOvaerlay();
+            saveCarToServer(car, color, plate);
+
 
         });
 
@@ -103,5 +114,89 @@ public class InstructorProfileActivity extends AppCompatActivity {
     private void closeOvaerlay(){
         overlay.setVisibility(View.GONE);
     }
+    private void loadProfile() {
+        String token = SessionManager.token(this);
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Токен отсутствует", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        ApiClient.getInstructorApi().me("Bearer " + token).enqueue(new retrofit2.Callback<com.example.adminpanelapp.dto.InstructorMeResponse>() {
+            @Override
+            public void onResponse(Call<InstructorMeResponse> call,
+                                   Response<InstructorMeResponse> response) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    Toast.makeText(InstructorProfileActivity.this,
+                            "Не удалось загрузить профиль: " + response.code(),
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                me = response.body();
+
+                tvName.setText(me.fullName().isEmpty() ? "Профиль" : me.fullName());
+                tvCarInfo.setText(formatCarInfo(me.carColor, me.carModel, me.carPlate));
+
+
+                etCar.setText(me.carModel == null ? "" : me.carModel);
+                etCarColor.setText(me.carColor == null ? "" : me.carColor);
+                etCarPlate.setText(me.carPlate == null ? "" : me.carPlate);
+            }
+
+            @Override
+            public void onFailure(Call<com.example.adminpanelapp.dto.InstructorMeResponse> call, Throwable t) {
+                Toast.makeText(InstructorProfileActivity.this,
+                        "Ошибка сети: " + t.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private String formatCarInfo(String color, String model, String plate) {
+        String c = (color == null) ? "" : color.trim();
+        String m = (model == null) ? "" : model.trim();
+        String p = (plate == null) ? "" : plate.trim();
+
+        String info = (c.isEmpty() ? "" : c + " ") + (m.isEmpty() ? "" : m + " ") + (p.isEmpty() ? "" : p);
+        info = info.trim();
+        return info.isEmpty() ? "-" : info;
+    }
+    private void saveCarToServer(String car, String color, String plate) {
+        String token = SessionManager.token(this);
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Токен отсутствует", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        com.example.adminpanelapp.dto.UpdateInstructorCarRequest req =
+                new com.example.adminpanelapp.dto.UpdateInstructorCarRequest(car, color, plate);
+
+        ApiClient.getInstructorApi().updateCar("Bearer " + token, req)
+                .enqueue(new Callback<InstructorMeResponse>() {
+                    @Override
+                    public void onResponse(Call<com.example.adminpanelapp.dto.InstructorMeResponse> call,
+                                           Response<com.example.adminpanelapp.dto.InstructorMeResponse> response) {
+                        if (!response.isSuccessful() || response.body() == null) {
+                            Toast.makeText(InstructorProfileActivity.this,
+                                    "Не удалось сохранить: " + response.code(),
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+
+                        me = response.body();
+                        tvCarInfo.setText(formatCarInfo(me.carColor, me.carModel, me.carPlate));
+                        closeOvaerlay();
+                        Toast.makeText(InstructorProfileActivity.this, "Сохранено", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onFailure(Call<com.example.adminpanelapp.dto.InstructorMeResponse> call, Throwable t) {
+                        Toast.makeText(InstructorProfileActivity.this,
+                                "Ошибка сети: " + t.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
 
 }

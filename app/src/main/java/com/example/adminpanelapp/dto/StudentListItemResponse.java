@@ -14,4 +14,6 @@ public class StudentListItemResponse {
     public String instructorName;
 
     public String kppType;
+
+    public String phoneNumber;
 }

@@ -48,6 +48,7 @@ public class ApiClient {
     private static final String BASE_URL = "http://10.0.2.2:8080/";
     private static Retrofit retrofit;
     private static Api api;
+    private static InstructorApi instructorApi;
 
     public static Retrofit getRetrofit() {
         if (retrofit == null) {
@@ -64,5 +65,9 @@ public class ApiClient {
             api = getRetrofit().create(Api.class);
         }
         return api;
+    }
+    public static InstructorApi getInstructorApi() {
+        if (instructorApi == null) instructorApi = getRetrofit().create(InstructorApi.class);
+        return instructorApi;
     }
 }
