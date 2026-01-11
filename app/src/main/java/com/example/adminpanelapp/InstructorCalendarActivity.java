@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,11 +19,22 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.adminpanelapp.api.ApiClient;
+import com.example.adminpanelapp.dto.CreateScheduleRequest;
+import com.example.adminpanelapp.dto.ScheduleSlotResponse;
+import com.example.adminpanelapp.session.SessionManager;
+
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class InstructorCalendarActivity extends AppCompatActivity {
 
@@ -42,12 +54,14 @@ public class InstructorCalendarActivity extends AppCompatActivity {
     private final List<Slot> visibleSlots = new ArrayList<>();
     private SlotAdapter slotAdapter;
     // тестовые слоты по датам
-    private final HashMap<String, ArrayList<Slot>> slotsByDate = new HashMap<>();
+
 
     // режим оверлэя
     private boolean isEditMode = false;
     private int editingPosition = -1;
     private ImageView navStudents, navProfile;
+
+    private Long editingSlotId = null;
 
 
     @Override
@@ -78,7 +92,7 @@ public class InstructorCalendarActivity extends AppCompatActivity {
             confirmDelete();
         });
 
-        seedTestData();
+
 
         setupCalendarGrid();
         setupSlotsList();
@@ -88,8 +102,12 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         normalizeToDayStart(selectedDate);
         normalizeToMonthStart(shownMonth);
 
+        //renderMonth();
+        //renderSelectedDateAndSlots();
         renderMonth();
-        renderSelectedDateAndSlots();
+        renderSelectedDateTitleOnly();
+        loadSlotsForSelectedDate();
+
     }
     private void bindViews() {
         tvMonth = findViewById(R.id.tvMonth_instructorCalendar);
@@ -117,15 +135,17 @@ public class InstructorCalendarActivity extends AppCompatActivity {
     private void setupCalendarGrid() {
         rvCalendarGrid.setLayoutManager(new GridLayoutManager(this, 7));
         calendarAdapter = new CalendarDayAdapter(calendarCells, day -> {
-            // клик по дню
             if (day.dayOfMonth == 0) return;
+
             selectedDate.setTimeInMillis(shownMonth.getTimeInMillis());
             selectedDate.set(Calendar.DAY_OF_MONTH, day.dayOfMonth);
             normalizeToDayStart(selectedDate);
 
             renderMonth();
-            renderSelectedDateAndSlots();
+            renderSelectedDateTitleOnly();
+            loadSlotsForSelectedDate();
         });
+
         rvCalendarGrid.setAdapter(calendarAdapter);
     }
 
@@ -139,19 +159,24 @@ public class InstructorCalendarActivity extends AppCompatActivity {
             shownMonth.add(Calendar.MONTH, -1);
             normalizeToMonthStart(shownMonth);
 
-            // если выбранная дата не в этом месяце — ставим 1 число
             clampSelectedToShownMonth();
+
             renderMonth();
-            renderSelectedDateAndSlots();
+            renderSelectedDateTitleOnly();
+            loadSlotsForSelectedDate();
         });
+
 
         btnNextMonth.setOnClickListener(v -> {
             shownMonth.add(Calendar.MONTH, 1);
             normalizeToMonthStart(shownMonth);
 
             clampSelectedToShownMonth();
+
             renderMonth();
-            renderSelectedDateAndSlots();
+            renderSelectedDateTitleOnly();
+            loadSlotsForSelectedDate();
+
         });
         btnAddSlot.setOnClickListener(v -> openOverlayCreate());
 
@@ -168,6 +193,7 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         calendarCells.addAll(buildMonthCells(shownMonth, selectedDate));
         calendarAdapter.notifyDataSetChanged();
     }
+    /*
     private void renderSelectedDateAndSlots() {
         String key = formatDate(selectedDate);
         tvSelectedDate.setText(key);
@@ -177,34 +203,39 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         if (list != null) visibleSlots.addAll(list);
 
         slotAdapter.notifyDataSetChanged();
+    }*/
+    private void renderSelectedDateTitleOnly() {
+        tvSelectedDate.setText(formatDate(selectedDate));
     }
+
     private void openOverlayCreate() {
         isEditMode = false;
         editingPosition = -1;
+        editingSlotId = null;
 
         tvEditorTitle.setText("Новый слот");
         etDate.setText(formatDate(selectedDate));
-
-        // по умолчанию: ближайшее круглое время 10:00
         etStart.setText("10:00");
         etEnd.setText(calcEndTime("10:00"));
-        //overlaySlot.bringToFront();
         btnDelete.setVisibility(View.GONE);
 
         overlaySlot.setVisibility(View.VISIBLE);
     }
+
     private void openOverlayEdit(Slot slot, int position) {
         isEditMode = true;
         editingPosition = position;
+        editingSlotId = slot.id;
 
         tvEditorTitle.setText("Редактирование");
         etDate.setText(slot.date);
         etStart.setText(slot.start);
-        etEnd.setText(calcEndTime(slot.start)); // на всякий случай пересчёт
-        //overlaySlot.bringToFront();
+        etEnd.setText(calcEndTime(slot.start));
         btnDelete.setVisibility(View.VISIBLE);
+
         overlaySlot.setVisibility(View.VISIBLE);
     }
+
     private void closeOverlay() {
         overlaySlot.setVisibility(View.GONE);
     }
@@ -222,34 +253,79 @@ public class InstructorCalendarActivity extends AppCompatActivity {
         dlg.show();
     }
     private void onSaveSlot() {
-        String date = etDate.getText().toString().trim();
+        String uiDate = etDate.getText().toString().trim();   // dd.MM.yyyy
         String start = etStart.getText().toString().trim();
-        if (date.isEmpty() || start.isEmpty()) return;
-
         String end = calcEndTime(start);
 
-        String key = date;
-        ArrayList<Slot> list = slotsByDate.get(key);
-        if (list == null) {
-            list = new ArrayList<>();
-            slotsByDate.put(key, list);
-        }
-        if (isEditMode && editingPosition >= 0 && editingPosition < visibleSlots.size()) {
-            // обновляем слот в list по позиции visibleSlots
-            Slot s = visibleSlots.get(editingPosition);
-            s.start = start;
-            s.end = end;
-        } else {
-            list.add(new Slot(key, start, end, null)); // свободно
+        if (uiDate.isEmpty() || start.isEmpty()) return;
+
+        String token = SessionManager.token(this);
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Токен отсутствует", Toast.LENGTH_LONG).show();
+            return;
         }
 
-        // для красоты — сортировку по времени можно добавить позже
-        renderSelectedDateAndSlots();
-        closeOverlay();
+        CreateScheduleRequest req = new CreateScheduleRequest(
+                uiDateToIso(uiDate),
+                start,
+                end
+        );
+
+        if (!isEditMode || editingSlotId == null) {
+            // CREATE
+            ApiClient.getInstructorApi()
+                    .createSlot("Bearer " + token, req)
+                    .enqueue(new Callback<ScheduleSlotResponse>() {
+                        @Override
+                        public void onResponse(Call<ScheduleSlotResponse> call, Response<ScheduleSlotResponse> response) {
+                            if (!response.isSuccessful()) {
+                                Toast.makeText(InstructorCalendarActivity.this,
+                                        "Не удалось создать слот: " + response.code(),
+                                        Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            closeOverlay();
+                            loadSlotsForSelectedDate();
+                        }
+
+                        @Override
+                        public void onFailure(Call<ScheduleSlotResponse> call, Throwable t) {
+                            Toast.makeText(InstructorCalendarActivity.this,
+                                    "Ошибка сети: " + t.getMessage(),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+        } else {
+            // UPDATE
+            ApiClient.getInstructorApi()
+                    .updateSlot("Bearer " + token, editingSlotId, req)
+                    .enqueue(new Callback<ScheduleSlotResponse>() {
+                        @Override
+                        public void onResponse(Call<ScheduleSlotResponse> call, Response<ScheduleSlotResponse> response) {
+                            if (!response.isSuccessful()) {
+                                Toast.makeText(InstructorCalendarActivity.this,
+                                        "Не удалось обновить слот: " + response.code(),
+                                        Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            closeOverlay();
+                            loadSlotsForSelectedDate();
+                        }
+
+                        @Override
+                        public void onFailure(Call<ScheduleSlotResponse> call, Throwable t) {
+                            Toast.makeText(InstructorCalendarActivity.this,
+                                    "Ошибка сети: " + t.getMessage(),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+        }
     }
 
+
     private void confirmDelete(){
-        if (!isEditMode || editingPosition < 0 || editingPosition >= visibleSlots.size()) return;
+        if (!isEditMode || editingSlotId == null) return;
+
 
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Удалить слот?")
@@ -259,32 +335,43 @@ public class InstructorCalendarActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void deleteSlot(){
-        Slot toDelete = visibleSlots.get(editingPosition);
+    private void deleteSlot() {
+        if (!isEditMode || editingSlotId == null) return;
 
-        ArrayList<Slot> list = slotsByDate.get(toDelete.date);
-        if (list != null) {
-            list.remove(toDelete);
-            if (list.isEmpty()) {
-                slotsByDate.remove(toDelete.date);
-            }
+        String token = SessionManager.token(this);
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Токен отсутствует", Toast.LENGTH_LONG).show();
+            return;
         }
 
-        closeOverlay();
-        renderSelectedDateAndSlots();
+        ApiClient.getInstructorApi()
+                .deleteSlot("Bearer " + token, editingSlotId)
+                .enqueue(new Callback<Void>() {
+                    @Override
+                    public void onResponse(Call<Void> call, Response<Void> response) {
+                        if (!response.isSuccessful()) {
+                            Toast.makeText(InstructorCalendarActivity.this,
+                                    "Не удалось удалить: " + response.code(),
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        closeOverlay();
+                        loadSlotsForSelectedDate();
+                    }
+
+                    @Override
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        Toast.makeText(InstructorCalendarActivity.this,
+                                "Ошибка сети: " + t.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
 
 
-    private void seedTestData() {
-        // пример: на 04.01.2026
-        String d = "04.01.2026";
-        ArrayList<Slot> list = new ArrayList<>();
-        list.add(new Slot(d, "09:00", "10:30", "")); // свободно
-        list.add(new Slot(d, "10:30", "12:00", "Иванов Иван Иванович"));
-        list.add(new Slot(d, "12:00", "13:30", "")); // свободно
-        slotsByDate.put(d, list);
-    }
+
+
     private List<CalendarDayAdapter.CalendarDay> buildMonthCells(Calendar month, Calendar selected) {
         ArrayList<CalendarDayAdapter.CalendarDay> out = new ArrayList<>(42);
 
@@ -370,6 +457,88 @@ public class InstructorCalendarActivity extends AppCompatActivity {
             return new int[]{defH, defM};
         }
     }
+    private String selectedDateIso() {
+        int d = selectedDate.get(Calendar.DAY_OF_MONTH);
+        int m = selectedDate.get(Calendar.MONTH) + 1;
+        int y = selectedDate.get(Calendar.YEAR);
+        return String.format(Locale.getDefault(), "%04d-%02d-%02d", y, m, d);
+    }
+
+    private String uiDateToIso(String ui) {
+        // ui: dd.MM.yyyy -> yyyy-MM-dd
+        try {
+            String[] p = ui.split("\\.");
+            String dd = p[0];
+            String mm = p[1];
+            String yyyy = p[2];
+            return yyyy + "-" + mm + "-" + dd;
+        } catch (Exception e) {
+            return selectedDateIso();
+        }
+    }
+
+    private String isoToUi(String iso) {
+        // iso: yyyy-MM-dd -> dd.MM.yyyy
+        try {
+            String[] p = iso.split("-");
+            return p[2] + "." + p[1] + "." + p[0];
+        } catch (Exception e) {
+            return formatDate(selectedDate);
+        }
+    }
+
+    private String normalizeTime(String t) {
+        // "09:00:00" -> "09:00"
+        if (t == null) return "";
+        return t.length() >= 5 ? t.substring(0, 5) : t;
+    }
+
+    private void loadSlotsForSelectedDate() {
+        String token = SessionManager.token(this);
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Токен отсутствует", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        ApiClient.getInstructorApi()
+                .getScheduleByDate("Bearer " + token, selectedDateIso())
+                .enqueue(new Callback<List<ScheduleSlotResponse>>() {
+                    @Override
+                    public void onResponse(Call<List<ScheduleSlotResponse>> call, Response<List<ScheduleSlotResponse>> response) {
+                        if (!response.isSuccessful() || response.body() == null) {
+                            Toast.makeText(InstructorCalendarActivity.this,
+                                    "Не удалось загрузить слоты: " + response.code(),
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+
+                        visibleSlots.clear();
+                        for (ScheduleSlotResponse r : response.body()) {
+                            visibleSlots.add(new Slot(
+                                    r.id,
+                                    isoToUi(r.date),
+                                    normalizeTime(r.startTime),
+                                    normalizeTime(r.endTime),
+                                    r.studentFullName,
+                                    r.status
+                            ));
+                        }
+
+                        // сортировка по времени
+                        Collections.sort(visibleSlots, Comparator.comparing(a -> a.start));
+
+                        slotAdapter.notifyDataSetChanged();
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<ScheduleSlotResponse>> call, Throwable t) {
+                        Toast.makeText(InstructorCalendarActivity.this,
+                                "Ошибка сети: " + t.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
 
 
 

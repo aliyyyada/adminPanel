@@ -1,6 +1,7 @@
 package com.example.adminpanelapp;
 
 public class Slot {
+    public Long id;
     public String date;
     public String start;
     public String end;
@@ -17,12 +18,20 @@ public class Slot {
         this.status = status;
     }
 
-     */
+
     public Slot(String date, String start, String end, String student){
         this.student = student;
         this.date = date;
         this.start = start;
         this.end = end;
+    }*/
+    public Slot(Long id, String date, String start, String end, String student, String status){
+        this.id = id;
+        this.date = date;
+        this.start = start;
+        this.end = end;
+        this.student = student;
+        this.status = status;
     }
 
     public boolean isFree(){
