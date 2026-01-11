@@ -94,7 +94,7 @@ public class LoginActivity extends AppCompatActivity {
                     if ("admin".equals(auth.role)) {
                         startActivity(new Intent(LoginActivity.this, AdminStudentListActivity.class));
                     } else if ("instructor".equals(auth.role)) {
-                        startActivity(new Intent(LoginActivity.this, InstructorStudentListActivity.class));
+                        startActivity(new Intent(LoginActivity.this, InstructorCalendarActivity.class));
                     } else {
                         Toast.makeText(LoginActivity.this, "Роль не поддерживается: " + auth.role, Toast.LENGTH_SHORT).show();
                         return;
